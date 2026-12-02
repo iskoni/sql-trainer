@@ -482,18 +482,46 @@ function renderExercise(ex){
 function updateCounter(){
 
     const selector = document.getElementById("exerciseCounter");
+    const labelEl = document.getElementById("exerciseCounterLabel");
     if(!selector) return;
     selector.innerHTML = "";
-    
-    filteredExercises.forEach((ex, idx) => {
-        const opt = document.createElement("option");
-        opt.value = idx;
-        const prefix = solvedIds.has(ex.id) ? "✓ " : "";
-        opt.textContent = prefix + (idx + 1) + " / " + filteredExercises.length + " - " + ex.topic;
-        if (idx === exerciseIndex) {
-            opt.selected = true;
+
+    const total = filteredExercises.length;
+    const activeEx = filteredExercises[exerciseIndex];
+    if(labelEl){
+        if(activeEx){
+            const solvedPrefix = solvedIds.has(activeEx.id) ? "✓ " : "";
+            labelEl.textContent = `${solvedPrefix}${exerciseIndex + 1} / ${total} ▾`;
+        } else {
+            labelEl.textContent = `0 / 0`;
         }
-        selector.appendChild(opt);
+    }
+
+    const groups = new Map();
+    filteredExercises.forEach((ex, idx) => {
+        if(!groups.has(ex.topic)){
+            groups.set(ex.topic, []);
+        }
+        groups.get(ex.topic).push({ ex, idx });
+    });
+
+    groups.forEach((items, topic) => {
+        const optGroup = document.createElement("optgroup");
+        optGroup.label = topic;
+
+        items.forEach(({ ex, idx }) => {
+            const opt = document.createElement("option");
+            opt.value = idx;
+            const prefix = solvedIds.has(ex.id) ? "✓ " : "";
+            const title = ex.title || ex.topic;
+            opt.textContent = `${prefix}${idx + 1} / ${total} — ${title}`;
+            if (idx === exerciseIndex) {
+                opt.selected = true;
+            }
+            optGroup.appendChild(opt);
+        });
+
+        selector.appendChild(optGroup);
     });
 
 }
