@@ -288,7 +288,7 @@ META
 
     display:flex;
     align-items:center;
-    flex-wrap:nowrap;
+    flex-wrap:wrap;
     gap:10px;
 
     margin-bottom:20px;
@@ -1151,6 +1151,10 @@ RESPONSIVE
         gap: 10px;
         margin-bottom: 18px;
     }
+
+    .topbar-title {
+        min-width: 0;
+    }
     
     .topbar h2 {
         font-size: 20px;
@@ -1242,6 +1246,7 @@ RESPONSIVE
     .progress-badge{
         width: 100%;
         justify-content: space-between;
+        white-space: normal;
     }
 
     #toggleSchemaBtn{
@@ -1250,19 +1255,39 @@ RESPONSIVE
 
     .action-row{
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
         gap: 10px;
         margin-top: 16px;
     }
 
     .action-row .btn{
         width: 100%;
-        padding: 10px 12px;
+        min-width: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 8px;
         font-size: 13px;
+        line-height: 1.25;
         text-align: center;
+        white-space: normal;
+    }
+
+    #resetBtn{
+        order: 1;
+    }
+
+    #hintBtn{
+        order: 2;
+    }
+
+    #runBtn{
+        order: 3;
     }
 
     #nextBtn{
+        order: 4;
         margin-left: 0;
     }
 
@@ -1298,6 +1323,28 @@ RESPONSIVE
     .erd-filter-group .compact-select{
         flex: 1;
         min-width: 0;
+    }
+
+}
+
+@media(max-width:360px){
+
+    .main{
+        padding: 12px;
+    }
+
+    .exercise-card,
+    .results{
+        padding: 14px;
+    }
+
+    .action-row{
+        gap: 8px;
+    }
+
+    .action-row .btn{
+        padding: 9px 6px;
+        font-size: 12.5px;
     }
 
 }
