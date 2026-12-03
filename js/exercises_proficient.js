@@ -340,7 +340,18 @@ hint:"CHECK constraints can reference multiple columns: CHECK (end_date > start_
 starterCode:"-- Write your SQL here",
 expectedQuery:"CREATE TABLE Events (id INTEGER PRIMARY KEY, start_date TEXT NOT NULL, end_date TEXT NOT NULL, CHECK (end_date > start_date));",
 validationType:"ddl",
-expectedSchema:{tableName:"Events", columns:["id","start_date","end_date"]},
+expectedSchema:{
+    tableName:"Events",
+    columns:["id","start_date","end_date"],
+    primaryKey:["id"],
+    mustSucceedSQL:[
+        "INSERT INTO Events (id, start_date, end_date) VALUES (1, '2024-01-01', '2024-01-05');"
+    ],
+    mustFailSQL:[
+        {sql:"INSERT INTO Events (id, start_date, end_date) VALUES (2, '2024-05-01', '2024-05-01');", message:"CHECK constraint must reject end_date equal to start_date."},
+        {sql:"INSERT INTO Events (id, start_date, end_date) VALUES (3, '2024-05-10', '2024-05-01');", message:"CHECK constraint must reject end_date earlier than start_date."}
+    ]
+},
 xp:60
 },
 
@@ -368,7 +379,12 @@ hint:"REFERENCES creates a foreign key: column_name INTEGER REFERENCES table(col
 starterCode:"-- Write your SQL here",
 expectedQuery:"CREATE TABLE OrderItems (id INTEGER PRIMARY KEY, order_id INTEGER REFERENCES Orders(id), product_id INTEGER, qty INTEGER);",
 validationType:"ddl",
-expectedSchema:{tableName:"OrderItems", columns:["id","order_id","product_id","qty"]},
+expectedSchema:{
+    tableName:"OrderItems",
+    columns:["id","order_id","product_id","qty"],
+    primaryKey:["id"],
+    foreignKeys:[{from:"order_id", table:"Orders", to:"id"}]
+},
 xp:60
 },
 
@@ -382,7 +398,13 @@ hint:"IF NOT EXISTS prevents errors when the table already exists: CREATE TABLE 
 starterCode:"-- Write your SQL here",
 expectedQuery:"CREATE TABLE IF NOT EXISTS AuditLog (id INTEGER PRIMARY KEY, action TEXT, timestamp TEXT DEFAULT CURRENT_TIMESTAMP);",
 validationType:"ddl",
-expectedSchema:{tableName:"AuditLog", columns:["id","action","timestamp"]},
+expectedSchema:{
+    tableName:"AuditLog",
+    columns:["id","action","timestamp"],
+    primaryKey:["id"],
+    hasDefault:["timestamp"],
+    reRunSafe:true
+},
 xp:55
 },
 
@@ -396,7 +418,18 @@ hint:"DROP TABLE IF EXISTS followed by CREATE TABLE. This is a common pattern fo
 starterCode:"-- Write your SQL here",
 expectedQuery:"DROP TABLE IF EXISTS Categories; CREATE TABLE Categories (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, description TEXT);",
 validationType:"ddl",
-expectedSchema:{tableName:"Categories", columns:["id","name","description"]},
+expectedSchema:{
+    tableName:"Categories",
+    columns:["id","name","description"],
+    primaryKey:["id"],
+    notNull:["name"],
+    mustSucceedSQL:[
+        "INSERT INTO Categories (id, name, description) VALUES (1, 'Books', 'Reading');"
+    ],
+    mustFailSQL:[
+        {sql:"INSERT INTO Categories (id, name, description) VALUES (2, 'Books', 'Duplicate');", message:"Column \"name\" must enforce a UNIQUE constraint."}
+    ]
+},
 xp:60
 },
 

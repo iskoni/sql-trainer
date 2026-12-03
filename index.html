@@ -20,13 +20,17 @@
 <!-- CodeMirror -->
 
 <link rel="stylesheet"
-href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css"
+integrity="sha384-zaeBlB/vwYsDRSlFajnDd7OydJ0cWk+c2OWybl3eSUf6hW2EbhlCsQPqKr3gkznT"
+crossorigin="anonymous">
 
 <link rel="stylesheet"
-href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
+href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css"
+integrity="sha384-eZTPTN0EvJdn23s24UDYJmUM2T7C2ZFa3qFLypeBruJv8mZeTusKUAO/j5zPAQ6l"
+crossorigin="anonymous">
 
 <link rel="stylesheet"
-      href="style.css?v=1.8">
+      href="style.css?v=1.9">
 
 </head>
 
@@ -116,7 +120,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-d
 
         <header class="topbar">
 
-            <button id="mobileMenuBtn" class="hamburger-btn" aria-label="Open exercise menu" aria-expanded="false">☰</button>
+            <button type="button" id="mobileMenuBtn" class="hamburger-btn" aria-label="Open exercise menu" aria-expanded="false">☰</button>
 
             <div class="topbar-title">
 
@@ -202,10 +206,10 @@ href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-d
                     <h4>Database Schema</h4>
 
                     <div class="view-tabs" role="tablist">
-                        <button type="button" id="schemaListTab" class="tab-btn active">
+                        <button type="button" id="schemaListTab" class="tab-btn active" role="tab" aria-selected="true">
                             List View
                         </button>
-                        <button type="button" id="schemaErdTab" class="tab-btn">
+                        <button type="button" id="schemaErdTab" class="tab-btn" role="tab" aria-selected="false">
                             Visual ERD
                         </button>
                     </div>
@@ -252,7 +256,8 @@ href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-d
 
             </div>
 
-            <button id="toggleSchemaBtn"
+            <button type="button"
+                    id="toggleSchemaBtn"
                     class="btn btn-secondary">
 
                 Show Schema
@@ -270,7 +275,8 @@ href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-d
 
             <div class="action-row">
 
-                <button id="runBtn"
+                <button type="button"
+                        id="runBtn"
                         class="btn btn-primary"
                         title="Run Query (Ctrl+Enter)">
 
@@ -278,21 +284,24 @@ href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-d
 
                 </button>
 
-                <button id="hintBtn"
+                <button type="button"
+                        id="hintBtn"
                         class="btn btn-secondary">
 
                     💡 Hint
 
                 </button>
 
-                <button id="resetBtn"
+                <button type="button"
+                        id="resetBtn"
                         class="btn btn-secondary">
 
                     ↻ Reset DB
 
                 </button>
 
-                <button id="nextBtn"
+                <button type="button"
+                        id="nextBtn"
                         class="btn btn-primary">
 
                     Next Exercise
@@ -322,10 +331,10 @@ href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-d
                 <h3>Query Results</h3>
 
                 <div id="resultsTabs" class="view-tabs hidden" role="tablist">
-                    <button type="button" id="tableTabBtn" class="tab-btn active">
+                    <button type="button" id="tableTabBtn" class="tab-btn active" role="tab" aria-selected="true">
                         Table
                     </button>
-                    <button type="button" id="chartTabBtn" class="tab-btn">
+                    <button type="button" id="chartTabBtn" class="tab-btn" role="tab" aria-selected="false">
                         Chart
                     </button>
                 </div>
@@ -383,7 +392,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-d
         <div class="erd-modal-header">
             <h3>Entity-Relationship Diagram</h3>
             <div class="erd-toolbar-modal">
-                <select id="erdModalScopeSelect" class="compact-select">
+                <select id="erdModalScopeSelect" class="compact-select" aria-label="Filter ERD table scope">
                     <option value="relevant">Relevant to Exercise</option>
                     <option value="all">All Tables</option>
                     <option value="ecommerce">E-Commerce &amp; Sales</option>
@@ -409,32 +418,44 @@ href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-d
 
 <!-- SQL.js -->
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.min.js"
+        integrity="sha384-upXEZ8BUrRTJ5jBg9rLYXxwca56l9U3ymkbtFghF69ivmL1U7I9t07Hd1v7g/Pim"
+        crossorigin="anonymous"></script>
 
 <!-- CodeMirror -->
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"
+        integrity="sha384-ZYmwuq4n2gOcNxMSiJ6jyTj+BbIrilr7p6dlq6q5nmSWKmsH9UU4K1qqjycMkfmR"
+        crossorigin="anonymous"></script>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/display/placeholder.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"
+        integrity="sha384-HxXmA1hLc56V6Ja4yfcCwAprmbnS4tuvKYS0qKG3t6oxOFMflcnYq5fOnt6wVCda"
+        crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/display/placeholder.min.js"
+        integrity="sha384-l05Wp1XtebCkGEIvEqqocN2o/YCyo0osxmJkB2k1cKkA29Au//d29LAph5kRro5I"
+        crossorigin="anonymous"></script>
 
 <!-- Chart.js & Mermaid -->
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"
+        integrity="sha384-T/4KgSWuZEPozpPz7rnnp/5lDSnpY1VPJCojf1S81uTHS1E38qgLfMgVsAeRCWc4"
+        crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js"
+        integrity="sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2"
+        crossorigin="anonymous"></script>
 
 <!-- APP -->
 
-<script src="js/database.js?v=1.7"></script>
-<script src="js/exercises_beginner.js?v=1.7"></script>
-<script src="js/exercises_elementary.js?v=1.7"></script>
-<script src="js/exercises_intermediate.js?v=1.7"></script>
-<script src="js/exercises_advanced.js?v=1.7"></script>
-<script src="js/exercises_proficient.js?v=1.7"></script>
-<script src="js/exercises_expert.js?v=1.7"></script>
-<script src="js/validator.js?v=1.7"></script>
-<script src="js/visualizer.js?v=1.7"></script>
-<script src="js/app.js?v=1.7"></script>
+<script src="js/database.js?v=1.9"></script>
+<script src="js/exercises_beginner.js?v=1.9"></script>
+<script src="js/exercises_elementary.js?v=1.9"></script>
+<script src="js/exercises_intermediate.js?v=1.9"></script>
+<script src="js/exercises_advanced.js?v=1.9"></script>
+<script src="js/exercises_proficient.js?v=1.9"></script>
+<script src="js/exercises_expert.js?v=1.9"></script>
+<script src="js/validator.js?v=1.9"></script>
+<script src="js/visualizer.js?v=1.9"></script>
+<script src="js/app.js?v=1.9"></script>
 
 </body>
 </html>

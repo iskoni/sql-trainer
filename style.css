@@ -99,7 +99,8 @@ SIDEBAR
     display:block;
 }
 
-body.drawer-open{
+body.drawer-open,
+body.modal-open{
     overflow:hidden;
 }
 

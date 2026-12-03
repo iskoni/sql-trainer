@@ -8,6 +8,7 @@ window.Visualizer = {
     currentTable: null,
     currentAnalysis: null,
     erdCounter: 0,
+    latestErdTokenByTarget: {},
     erdInitialized: false,
     erdZoom: 100,
     erdModalZoom: 100,
@@ -160,6 +161,8 @@ window.Visualizer = {
         chartView.classList.add("hidden");
         tableTabBtn.classList.add("active");
         chartTabBtn.classList.remove("active");
+        tableTabBtn.setAttribute("aria-selected", "true");
+        chartTabBtn.setAttribute("aria-selected", "false");
 
         if(!table || table.values.length === 0){
             resultsTabs.classList.add("hidden");
@@ -260,7 +263,7 @@ window.Visualizer = {
         let selectedYCols = [];
         if(yChoice === "__all_numeric__"){
             if(chartType === "pie" || chartType === "doughnut"){
-                selectedYCols = [this.currentAnalysis.numericCols[0]];
+                selectedYCols = [this.currentAnalysis.nonIdNumericCols[0] || this.currentAnalysis.numericCols[0]];
             } else {
                 selectedYCols = this.currentAnalysis.numericCols.filter(c => String(c.idx) !== xChoice);
                 if(selectedYCols.length === 0){
@@ -444,8 +447,9 @@ window.Visualizer = {
         filteredRelations.forEach(rel => {
             const fromIdent = this.sanitizeMermaidIdent(rel.from);
             const toIdent = this.sanitizeMermaidIdent(rel.to);
+            const toColLabel = this.sanitizeMermaidIdent(rel.toCol);
             const relSymbol = rel.from === rel.to ? "|o--o{" : "||--o{";
-            lines.push(`    ${fromIdent} ${relSymbol} ${toIdent} : "${rel.toCol}"`);
+            lines.push(`    ${fromIdent} ${relSymbol} ${toIdent} : "${toColLabel}"`);
         });
 
         filteredTables.forEach(table => {
@@ -522,12 +526,16 @@ window.Visualizer = {
             }
         }
 
+        const renderToken = ++this.erdCounter;
+        this.latestErdTokenByTarget[targetId] = renderToken;
+
         try{
-            this.erdCounter++;
-            const { svg } = await mermaid.render(`erd-graph-${this.erdCounter}`, definition);
+            const { svg } = await mermaid.render(`erd-graph-${renderToken}`, definition);
+            if(this.latestErdTokenByTarget[targetId] !== renderToken) return;
             targetEl.innerHTML = svg;
             this.applyErdZoom(targetEl, zoomPercent);
         } catch(err){
+            if(this.latestErdTokenByTarget[targetId] !== renderToken) return;
             targetEl.innerHTML = `<p class="error">Failed to render ERD: ${this.escapeHtml(err.message)}</p>`;
         }
     }

@@ -37,7 +37,8 @@ function loadProgress(){
         if(raw){
             const parsed = JSON.parse(raw);
             if(Array.isArray(parsed)){
-                solvedIds = new Set(parsed);
+                const validIds = new Set((window.Exercises || []).map(ex => ex.id));
+                solvedIds = new Set(parsed.filter(id => validIds.has(id)));
             }
         }
     } catch(_e){
@@ -636,6 +637,10 @@ async function runExercise(){
         validation
     );
 
+    renderSchema();
+
+    refreshErdIfVisible();
+
 }
 
 /* ==========================
@@ -1111,6 +1116,7 @@ function openErdModal(){
     document.getElementById("erdModalZoomLabel").textContent = "100%";
 
     modal.classList.remove("hidden");
+    document.body.classList.add("modal-open");
 
     Visualizer.renderERD(
         "erdModalDiagram",
@@ -1128,6 +1134,7 @@ function closeErdModal(){
     if(modal){
         modal.classList.add("hidden");
     }
+    document.body.classList.remove("modal-open");
 
 }
 
@@ -1141,6 +1148,8 @@ function initializeVisualizationControls(){
     tableTabBtn.addEventListener("click", () => {
         tableTabBtn.classList.add("active");
         chartTabBtn.classList.remove("active");
+        tableTabBtn.setAttribute("aria-selected", "true");
+        chartTabBtn.setAttribute("aria-selected", "false");
         outputEl.classList.remove("hidden");
         chartView.classList.add("hidden");
     });
@@ -1149,6 +1158,8 @@ function initializeVisualizationControls(){
         if(chartTabBtn.disabled) return;
         chartTabBtn.classList.add("active");
         tableTabBtn.classList.remove("active");
+        chartTabBtn.setAttribute("aria-selected", "true");
+        tableTabBtn.setAttribute("aria-selected", "false");
         outputEl.classList.add("hidden");
         chartView.classList.remove("hidden");
         Visualizer.renderChart();
@@ -1170,6 +1181,8 @@ function initializeVisualizationControls(){
     schemaListTab.addEventListener("click", () => {
         schemaListTab.classList.add("active");
         schemaErdTab.classList.remove("active");
+        schemaListTab.setAttribute("aria-selected", "true");
+        schemaErdTab.setAttribute("aria-selected", "false");
         schemaListView.classList.remove("hidden");
         schemaErdView.classList.add("hidden");
     });
@@ -1177,6 +1190,8 @@ function initializeVisualizationControls(){
     schemaErdTab.addEventListener("click", () => {
         schemaErdTab.classList.add("active");
         schemaListTab.classList.remove("active");
+        schemaErdTab.setAttribute("aria-selected", "true");
+        schemaListTab.setAttribute("aria-selected", "false");
         schemaErdView.classList.remove("hidden");
         schemaListView.classList.add("hidden");
         refreshErdIfVisible();

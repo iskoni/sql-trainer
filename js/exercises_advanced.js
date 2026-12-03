@@ -439,7 +439,7 @@ hint:"CREATE TABLE name (col1 type constraint, col2 type, ...); — PRIMARY KEY 
 starterCode:"-- Write your SQL here",
 expectedQuery:"CREATE TABLE Reviews (id INTEGER PRIMARY KEY, product_id INTEGER, rating INTEGER, comment TEXT);",
 validationType:"ddl",
-expectedSchema:{tableName:"Reviews", columns:["id","product_id","rating","comment"]},
+expectedSchema:{tableName:"Reviews", columns:["id","product_id","rating","comment"], primaryKey:["id"]},
 xp:40
 },
 
@@ -453,7 +453,7 @@ hint:"NOT NULL prevents NULL values. DEFAULT provides a value when none is speci
 starterCode:"-- Write your SQL here",
 expectedQuery:"CREATE TABLE Tags (id INTEGER PRIMARY KEY, name TEXT NOT NULL, color TEXT DEFAULT '#000000');",
 validationType:"ddl",
-expectedSchema:{tableName:"Tags", columns:["id","name","color"]},
+expectedSchema:{tableName:"Tags", columns:["id","name","color"], primaryKey:["id"], notNull:["name"], defaults:{color:"#000000"}},
 xp:45
 },
 
@@ -509,7 +509,19 @@ hint:"CHECK constraint enforces data validity: CHECK (score >= 1 AND score <= 5)
 starterCode:"-- Write your SQL here",
 expectedQuery:"CREATE TABLE Ratings (id INTEGER PRIMARY KEY, score INTEGER CHECK (score >= 1 AND score <= 5), reviewer TEXT);",
 validationType:"ddl",
-expectedSchema:{tableName:"Ratings", columns:["id","score","reviewer"]},
+expectedSchema:{
+    tableName:"Ratings",
+    columns:["id","score","reviewer"],
+    primaryKey:["id"],
+    mustSucceedSQL:[
+        "INSERT INTO Ratings (id, score, reviewer) VALUES (1, 1, 'Alice');",
+        "INSERT INTO Ratings (id, score, reviewer) VALUES (2, 5, 'Bob');"
+    ],
+    mustFailSQL:[
+        {sql:"INSERT INTO Ratings (id, score, reviewer) VALUES (3, 0, 'BadLow');", message:"CHECK constraint must reject scores below 1."},
+        {sql:"INSERT INTO Ratings (id, score, reviewer) VALUES (4, 6, 'BadHigh');", message:"CHECK constraint must reject scores above 5."}
+    ]
+},
 xp:45
 },
 
@@ -523,7 +535,19 @@ hint:"UNIQUE constraint prevents duplicate values. You can have multiple UNIQUE 
 starterCode:"-- Write your SQL here",
 expectedQuery:"CREATE TABLE Usernames (id INTEGER PRIMARY KEY, username TEXT UNIQUE NOT NULL, email TEXT UNIQUE);",
 validationType:"ddl",
-expectedSchema:{tableName:"Usernames", columns:["id","username","email"]},
+expectedSchema:{
+    tableName:"Usernames",
+    columns:["id","username","email"],
+    primaryKey:["id"],
+    notNull:["username"],
+    mustSucceedSQL:[
+        "INSERT INTO Usernames (id, username, email) VALUES (1, 'alice', 'alice@example.com');"
+    ],
+    mustFailSQL:[
+        {sql:"INSERT INTO Usernames (id, username, email) VALUES (2, 'alice', 'other@example.com');", message:"Column \"username\" must enforce a UNIQUE constraint."},
+        {sql:"INSERT INTO Usernames (id, username, email) VALUES (3, 'bob', 'alice@example.com');", message:"Column \"email\" must enforce a UNIQUE constraint."}
+    ]
+},
 xp:45
 },
 
@@ -537,7 +561,7 @@ hint:"Composite PK uses table-level constraint: PRIMARY KEY (col1, col2). This e
 starterCode:"-- Write your SQL here",
 expectedQuery:"CREATE TABLE CourseEnrollments (student_id INTEGER, course_id INTEGER, enrollment_date TEXT, PRIMARY KEY (student_id, course_id));",
 validationType:"ddl",
-expectedSchema:{tableName:"CourseEnrollments", columns:["student_id","course_id","enrollment_date"]},
+expectedSchema:{tableName:"CourseEnrollments", columns:["student_id","course_id","enrollment_date"], primaryKey:["student_id","course_id"]},
 xp:50
 },
 

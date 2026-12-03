@@ -281,10 +281,11 @@ window.Validator = {
             };
         }
 
-        /* Fallback: check expectedSchema */
+        /* Fallback: check expectedSchema (table, columns, and optional constraints) */
         if(exercise.expectedSchema){
             const schema = exercise.expectedSchema;
-            const check = Database.execute(`PRAGMA table_info("${schema.tableName}");`);
+            const escapedTable = String(schema.tableName || "").replace(/"/g, '""');
+            const check = Database.execute(`PRAGMA table_info("${escapedTable}");`);
 
             if(!check.success || check.data.length === 0){
                 return {
@@ -293,17 +294,166 @@ window.Validator = {
                 };
             }
 
-            const cols = check.data[0].values.map(r => r[1].toLowerCase());
+            const colRows = check.data[0].values;
+            const colMap = new Map(
+                colRows.map(r => [
+                    String(r[1]).toLowerCase(),
+                    {
+                        name: String(r[1]),
+                        type: String(r[2] || "").trim().toUpperCase(),
+                        notNull: Number(r[3]) === 1,
+                        defaultVal: r[4],
+                        pk: Number(r[5])
+                    }
+                ])
+            );
+
+            const cols = [...colMap.keys()];
             const expected = schema.columns.map(c => c.toLowerCase());
 
-            const success =
-                JSON.stringify([...cols].sort()) === JSON.stringify([...expected].sort());
+            if(JSON.stringify([...cols].sort()) !== JSON.stringify([...expected].sort())){
+                return {
+                    success: false,
+                    message: `Expected columns: ${expected.join(", ")}. Got: ${cols.join(", ")}.`
+                };
+            }
+
+            if(Array.isArray(schema.primaryKey) && schema.primaryKey.length > 0){
+                const actualPk = colRows
+                    .filter(r => Number(r[5]) > 0)
+                    .map(r => String(r[1]).toLowerCase())
+                    .sort();
+                const expectedPk = schema.primaryKey.map(c => c.toLowerCase()).sort();
+                if(JSON.stringify(actualPk) !== JSON.stringify(expectedPk)){
+                    return {
+                        success: false,
+                        message: `Primary key does not match. Expected PRIMARY KEY on (${schema.primaryKey.join(", ")}).`
+                    };
+                }
+            }
+
+            if(Array.isArray(schema.notNull)){
+                for(const reqCol of schema.notNull){
+                    const info = colMap.get(reqCol.toLowerCase());
+                    const isIntPk = info && info.pk > 0 && /^INT(EGER)?$/.test(info.type);
+                    if(!info || (!info.notNull && !isIntPk)){
+                        return {
+                            success: false,
+                            message: `Column "${reqCol}" must have a NOT NULL constraint.`
+                        };
+                    }
+                }
+            }
+
+            if(schema.defaults){
+                for(const [colName, expDef] of Object.entries(schema.defaults)){
+                    const info = colMap.get(colName.toLowerCase());
+                    const rawDef = info && info.defaultVal !== null && info.defaultVal !== undefined
+                        ? String(info.defaultVal).trim()
+                        : null;
+                    const normalizedDef = rawDef !== null
+                        ? rawDef.replace(/^(['"])(.*)\1$/, "$2")
+                        : null;
+                    if(normalizedDef === null || normalizedDef.toLowerCase() !== String(expDef).toLowerCase()){
+                        return {
+                            success: false,
+                            message: `Column "${colName}" must have DEFAULT '${expDef}'.`
+                        };
+                    }
+                }
+            }
+
+            if(Array.isArray(schema.hasDefault)){
+                for(const colName of schema.hasDefault){
+                    const info = colMap.get(colName.toLowerCase());
+                    if(!info || info.defaultVal === null || info.defaultVal === undefined){
+                        return {
+                            success: false,
+                            message: `Column "${colName}" must specify a DEFAULT value.`
+                        };
+                    }
+                }
+            }
+
+            if(Array.isArray(schema.foreignKeys) && schema.foreignKeys.length > 0){
+                const fkCheck = Database.execute(`PRAGMA foreign_key_list("${escapedTable}");`);
+                const fkRows = (fkCheck.success && fkCheck.data.length > 0) ? fkCheck.data[0].values : [];
+                for(const reqFk of schema.foreignKeys){
+                    const found = fkRows.some(r =>
+                        String(r[3] || "").toLowerCase() === reqFk.from.toLowerCase() &&
+                        String(r[2] || "").toLowerCase() === reqFk.table.toLowerCase() &&
+                        (
+                            (r[4] === null && reqFk.to.toLowerCase() === "id") ||
+                            String(r[4] || "").toLowerCase() === reqFk.to.toLowerCase()
+                        )
+                    );
+                    if(!found){
+                        return {
+                            success: false,
+                            message: `Missing FOREIGN KEY on "${reqFk.from}" referencing ${reqFk.table}(${reqFk.to}).`
+                        };
+                    }
+                }
+            }
+
+            if(schema.reRunSafe){
+                const secondRun = Database.execute(userSQL);
+                if(!secondRun.success){
+                    return {
+                        success: false,
+                        message: `Statement failed when re-executed. Make sure you use IF NOT EXISTS.`
+                    };
+                }
+            }
+
+            const hasBehavioralChecks =
+                (Array.isArray(schema.mustSucceedSQL) && schema.mustSucceedSQL.length > 0) ||
+                (Array.isArray(schema.mustFailSQL) && schema.mustFailSQL.length > 0);
+
+            if(hasBehavioralChecks){
+                Database.execute("PRAGMA foreign_keys = ON;");
+
+                for(const probe of (schema.mustSucceedSQL || [])){
+                    const res = Database.execute(probe);
+                    if(!res.success){
+                        Database.reset();
+                        if(exercise.setupSQL) Database.execute(exercise.setupSQL);
+                        Database.execute(userSQL);
+                        return {
+                            success: false,
+                            message: `Valid test row was rejected by your table constraints: ${res.error}`
+                        };
+                    }
+                }
+
+                for(const probe of (schema.mustFailSQL || [])){
+                    const probeSql = typeof probe === "string" ? probe : probe.sql;
+                    const probeMsg = typeof probe === "string"
+                        ? "Table constraints did not reject invalid data as required."
+                        : probe.message;
+                    const res = Database.execute(probeSql);
+                    if(res.success){
+                        Database.reset();
+                        if(exercise.setupSQL) Database.execute(exercise.setupSQL);
+                        Database.execute(userSQL);
+                        return {
+                            success: false,
+                            message: probeMsg
+                        };
+                    }
+                }
+
+                // Restore clean post-DDL state without probe rows
+                Database.reset();
+                if(exercise.setupSQL){
+                    Database.execute(exercise.setupSQL);
+                }
+                Database.execute(userSQL);
+            }
 
             return {
-                success,
-                message: success
-                    ? "Table structure is correct."
-                    : `Expected columns: ${expected.join(", ")}. Got: ${cols.join(", ")}.`
+                success: true,
+                message: "Table structure and constraints are correct."
             };
         }
 
